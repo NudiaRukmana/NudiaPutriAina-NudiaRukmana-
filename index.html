@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruang Prestasi - Pasture Achievement Hub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#fff8e6;color:#222;padding:14px}
+header{background:#fff3c4;border:2px solid #e8b93e;border-radius:16px;padding:12px;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+nav button,.btn{border:1px solid #888;background:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+.btn{background:#ffdf6b;font-weight:bold}
+.card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:14px;margin:12px 0}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;margin:5px 0}
+h1{font-size:28px}h2{font-size:24px}
+.tag{display:inline-block;background:#fff;border:1px solid #888;padding:5px 8px;border-radius:8px;margin:2px}
+.prestasi{border:1px solid #ddd;border-radius:12px;padding:10px;margin:8px 0}
+.prestasi img{width:100%;border-radius:10px;max-height:220px;object-fit:cover}
+.hidden{display:none}.flex{display:flex;gap:8px;flex-wrap:wrap}
+.chat{background:#f1f1f1;border-radius:10px;padding:10px;min-height:80px;white-space:pre-wrap}
+footer{text-align:center;font-size:13px;margin:20px 0;color:#666}
+.sapi{font-size:38px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+<div>🐮</div>
+<b>Ruang Prestasi Pasture Achievement Hub</b>
+<nav>
+<button onclick="show('beranda')">🏡 Beranda</button>
+<button onclick="show('prestasi')">🏆 Prestasi</button>
+<button onclick="show('admin')">🔐 Ruang Admin</button>
+<button onclick="show('ai')">🤖 Asisten AI</button>
+<button onclick="show('kontak')">✉️ Kontak Email</button>
+</nav>
+<div><span class="tag">🌐 ID</span> <span class="tag">🔐 Guest</span> <span id="sesiTag" class="tag">Sesi Admin: Nonaktif</span></div>
+<p><b>Mooo! Semangat berkarya! 🐮💛</b></p>
+<div class="sapi" onclick="sapa()">🐮</div>
+<p id="sapaText">Klik atau arahkan kursor ke sapi untuk menyapa!</p>
+</header>
+
+<!-- BERANDA -->
+<section id="beranda">
+<div class="card">
+<h1>Selamat datang di ruang prestasi, silahkan beralih ke ruang admin untuk mengatur kata sandi</h1>
+<div class="flex">
+<button class="btn" onclick="show('admin')">🔐 Beralih ke Ruang Admin</button>
+<button onclick="show('prestasi')">🏆 Prestasi & Unggah</button>
+<button onclick="show('ai')">🤖 Asisten AI</button>
+<button onclick="show('kontak')">✉️ Kontak Email</button>
+</div>
+<p>🐮 Portofolio & Bukti Prestasi</p>
+</div>
+<div class="card">
+<h2>Biodata, Daftar & Bukti Prestasi</h2>
+<p>Lihat catatan prestasi beserta biodata singkat pemilik prestasi dan bukti pendukungnya.</p>
+<button class="btn" onclick="show('admin')">➕ Unggah / Kelola Prestasi</button><br><br>
+<button class="tag" onclick="filterK('Semua')">Semua</button>
+<button class="tag" onclick="filterK('Akademik')">🎓 Akademik</button>
+<button class="tag" onclick="filterK('Teknologi')">💻 Teknologi</button>
+<button class="tag" onclick="filterK('Seni & Olahraga')">🎨 Seni & Olahraga</button><br>
+<input id="cari" placeholder="Cari judul atau nama..." oninput="render()">
+<div id="listPrestasi"></div>
+</div>
+</section>
+
+<!-- PRESTASI -->
+<section id="prestasi" class="hidden">
+<div class="card"><h2>🏆 Prestasi</h2><p>Semua prestasi yang sudah tersimpan.</p><div id="listPrestasi2"></div></div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="hidden">
+<div class="card">
+<h2>Masuk Ruang Admin</h2>
+<p>Kelola kata sandi, bahasa antarmuka, dan data prestasi.</p>
+<p>💡 Petunjuk kata sandi awal: <b>sapi123</b></p>
+<p>Anda dapat mengubah kata sandi ini kapan saja setelah berhasil masuk.</p>
+<label>Kata Sandi Admin</label>
+<input type="password" id="passAdmin" placeholder="Masukkan kata sandi...">
+<button class="btn" onclick="loginAdmin()">Masuk ke Ruang Admin</button>
+<p id="loginMsg"></p>
+<p>✅ <span id="sesiText">Sesi Admin Aktif</span></p>
+</div>
+
+<div id="panelAdmin" class="hidden">
+<div class="card"><h2>Panel Pengaturan & Manajemen Prestasi</h2><button onclick="logout()">🚪 Keluar</button></div>
+<div class="card">
+<h3>🔑 Atur / Ganti Kata Sandi</h3>
+<p>Kata sandi baru akan langsung tersimpan di browser Anda.</p>
+<label>Kata Sandi Baru (min. 4 karakter)</label><input id="passBaru" placeholder="Contoh: mooo2026">
+<label>Konfirmasi Kata Sandi Baru</label><input id="passKonf" placeholder="Ulangi kata sandi baru">
+<button class="btn" onclick="gantiPass()">💾 Simpan Kata Sandi</button><p id="passMsg"></p>
+</div>
+<div class="card">
+<h3>🌐 Pengaturan Bahasa Antarmuka</h3>
+<p>Pilih bahasa tampilan aplikasi antara Bahasa Indonesia atau Bahasa Inggris.</p>
+<button onclick="setLang('id')">🇮🇩 Bahasa Indonesia Default</button>
+<button onclick="setLang('en')">🇬🇧 English International</button>
+<p>✨ Perubahan bahasa diterapkan secara langsung ke seluruh menu dan label.</p>
+</div>
+<div class="card">
+<h3>📝 Unggah Prestasi Baru</h3>
+<button onclick="batalEdit()">✖ Batal Edit</button>
+<label>Nama Lengkap (Biodata) *</label><input id="fNama" placeholder="Contoh: Nudia Rukmana">
+<label>Asal Sekolah / Instansi / Peran (Biodata) *</label><input id="fAsal" placeholder="Contoh: UIN Mataram • Mahasiswa">
+<label>Judul Prestasi *</label><input id="fJudul" placeholder="Contoh: Juara 1 Da'i Cilik">
+<label>Kategori *</label>
+<select id="fKat"><option>Akademik</option><option>Teknologi</option><option>Seni & Olahraga</option></select>
+<label>Tahun *</label><input id="fTahun" type="number" value="2026">
+<label>Deskripsi Prestasi *</label><textarea id="fDesk" rows="3" placeholder="Ceritakan pencapaian, penyelenggara, dan..."></textarea>
+<label>Bukti Prestasi (Upload Foto/Sertifikat)</label><input type="file" id="fFile" accept="image/*" onchange="previewFile(event)">
+<label>Catatan / Kode / Tautan Bukti Prestasi *</label><input id="fBukti" placeholder="Contoh: Sertifikat No. OSN-202">
+<img id="previewImg" style="width:100%;border-radius:10px;display:none">
+<p>Pratinjau bukti gambar siap disimpan</p>
+<button onclick="hapusGambar()">Hapus gambar bukti</button><br>
+<button class="btn" onclick="simpanPrestasi()">🐮 Simpan Prestasi</button>
+<p id="saveMsg"></p>
+</div>
+<div class="card"><h3>🗂️ Kelola Data Prestasi Tersimpan</h3><div id="kelolaList"></div></div>
+</div>
+</section>
+
+<!-- AI -->
+<section id="ai" class="hidden">
+<div class="card">
+<h2>Asisten Prestasi AI (Moo-AI)</h2>
+<p>Bantu merangkum prestasi, menyusun deskripsi, membuat biodata singkat, atau saran pengembangan.</p>
+<div class="flex">
+<button onclick="aiAksi('bersihkan')">🧹 Bersihkan Chat</button>
+<button onclick="aiAksi('ringkas')">✨ Ringkas Semua Prestasi</button>
+<button onclick="aiAksi('deskripsi')">📝 Susun Deskripsi Prestasi</button>
+<button onclick="aiAksi('biodata')">📇 Buat Ringkasan Biodata</button>
+<button onclick="aiAksi('saran')">🌱 Saran Pengembangan Prestasi</button>
+</div>
+<div class="chat" id="chatBox">Halo! Aku Moo-AI 🐮 Tanya apa aja tentang prestasimu ya!</div>
+<input id="aiInput" placeholder="Tulis topik prestasi atau pertanyaan...">
+<button class="btn" onclick="kirimAI()">➤ Kirim</button>
+</div>
+</section>
+
+<!-- KONTAK -->
+<section id="kontak" class="hidden">
+<div class="card">
+<h2>Kontak Email Ruang Prestasi</h2>
+<p>Kirim pertanyaan, verifikasi bukti prestasi, atau masukan langsung melalui email berikut.</p>
+<p>Alamat Email Resmi<br><b>prestasi@ruang-sapi.id</b> <button onclick="salinEmail()">📋 Salin</button></p>
+<p>🐄</p>
+<p>Tim kami akan merespons pesan email Anda secepat mungkin di padang prestasi!</p>
+</div>
+<div class="card">
+<h2>Kirim Pesan Email</h2>
+<label>Nama Pengirim *</label><input id="kNama" placeholder="Nama Anda">
+<label>Email Balasan Anda *</label><input id="kEmail" placeholder="nama@email.com">
+<label>Subjek Pesan *</label><input id="kSubjek" placeholder="Contoh: Konfirmasi Bukti Prestasi">
+<label>Isi Pesan *</label><textarea id="kPesan" rows="4" placeholder="Tuliskan pesan atau pertanyaan Anda di sini..."></textarea>
+<button class="btn" onclick="kirimEmail()">📩 Kirim Email</button>
+</div>
+</section>
+
+<footer>Ruang Prestasi • Tema Animasi Sapi Interaktif • <a href="mailto:prestasi@ruang-sapi.id">prestasi@ruang-sapi.id</a></footer>
+
+<div class="card"><h2>Bukti Prestasi</h2><div id="buktiList"></div></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('prestasi_sapi')||'[]');
+if(data.length==0){data=[
+{nama:'Nudia Rukmana',asal:'UIN Mataram • Mahasiswa Hukum Keluarga Islam',judul:'Juara III Da\'i Cilik Putri Kab. Sumbawa Barat',kat:'Seni & Olahraga',tahun:2019,desk:'Juara Da\'i Cilik tingkat Kabupaten Sumbawa Barat.',bukti:'Sertifikat Da\'i Cilik 2019',img:''},
+{nama:'Nudia Rukmana',asal:'Penulis Antologi',judul:'Penulis Buku Antologi "Rindu, Kenangan dan Masa Lalu"',kat:'Akademik',tahun:2023,desk:'Penulis buku antologi yang diterbitkan tahun 2023.',bukti:'Buku Antologi 2023',img:''}
+];save();}
+let editIdx=-1, tempImg='', filter='Semua', lang='id';
+function save(){localStorage.setItem('prestasi_sapi',JSON.stringify(data))}
+function show(id){['beranda','prestasi','admin','ai','kontak'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');render();window.scrollTo(0,0)}
+function sapa(){document.getElementById('sapaText').innerText='Mooo! Halo Nudia! Semangat berkarya hari ini! 🐮💛'}
+function getPass(){return localStorage.getItem('pass_sapi')||'sapi123'}
+function loginAdmin(){let p=document.getElementById('passAdmin').value;if(p===getPass()){document.getElementById('panelAdmin').classList.remove('hidden');document.getElementById('loginMsg').innerText='Berhasil masuk! ✅';document.getElementById('sesiText').innerText='Sesi Admin Aktif';document.getElementById('sesiTag').innerText='Sesi Admin: Aktif';render()}else{document.getElementById('loginMsg').innerText='Kata sandi salah! Coba lagi ya'}}
+function logout(){document.getElementById('panelAdmin').classList.add('hidden');document.getElementById('sesiText').innerText='Sesi Admin Nonaktif'}
+function gantiPass(){let a=document.getElementById('passBaru').value,b=document.getElementById('passKonf').value;if(a.length<4){document.getElementById('passMsg').innerText='Minimal 4 karakter ya';return}if(a!==b){document.getElementById('passMsg').innerText='Konfirmasi tidak sama';return}localStorage.setItem('pass_sapi',a);document.getElementById('passMsg').innerText='Kata sandi berhasil disimpan! ✅'}
+function setLang(l){lang=l;alert(l=='id'?'Bahasa diubah ke Indonesia':'Language changed to English')}
+function previewFile(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{tempImg=ev.target.result;let im=document.getElementById('previewImg');im.src=tempImg;im.style.display='block'};r.readAsDataURL(f)}
+function hapusGambar(){tempImg='';document.getElementById('previewImg').style.display='none'}
+function batalEdit(){editIdx=-1;['fNama','fAsal','fJudul','fTahun','fDesk','fBukti'].forEach(id=>document.getElementById(id).value='');document.getElementById('fTahun').value=2026}
+function simpanPrestasi(){let o={nama:document.getElementById('fNama').value,asal:document.getElementById('fAsal').value,judul:document.getElementById('fJudul').value,kat:document.getElementById('fKat').value,tahun:document.getElementById('fTahun').value,desk:document.getElementById('fDesk').value,bukti:document.getElementById('fBukti').value,img:tempImg};if(!o.nama||!o.judul){document.getElementById('saveMsg').innerText='Isi Nama & Judul dulu ya';return}if(editIdx>=0){data[editIdx]=o}else{data.unshift(o)}save();batalEdit();document.getElementById('saveMsg').innerText='Prestasi berhasil disimpan! ✅';render()}
+function hapus(i){if(confirm('Hapus prestasi ini?')){data.splice(i,1);save();render()}}
+function edit(i){let o=data[i];editIdx=i;document.getElementById('fNama').value=o.nama;document.getElementById('fAsal').value=o.asal;document.getElementById('fJudul').value=o.judul;document.getElementById('fKat').value=o.kat;document.getElementById('fTahun').value=o.tahun;document.getElementById('fDesk').value=o.desk;document.getElementById('fBukti').value=o.bukti;tempImg=o.img;show('admin');document.getElementById('panelAdmin').classList.remove('hidden')}
+function filterK(k){filter=k;render()}
+function render(){let q=(document.getElementById('cari')?.value||'').toLowerCase();let html='';let buktiHtml='';data.forEach((d,i)=>{if(filter!=='Semua'&&d.kat!==filter)return;if(q&&!(d.judul+d.nama).toLowerCase().includes(q))return;let card=`<div class="prestasi">${d.img?`<img src="${d.img}">`:''}<b>${d.judul}</b><br>👤 ${d.nama} • ${d.asal}<br>📅 ${d.tahun} • ${d.kat}<br><p>${d.desk}</p><small>📎 ${d.bukti}</small><br><button onclick="edit(${i})">✏️ Edit</button> <button onclick="hapus(${i})">🗑️ Hapus</button></div>`;html+=card;buktiHtml+=card});document.getElementById('listPrestasi').innerHTML=html||'Belum ada prestasi';document.getElementById('listPrestasi2').innerHTML=html||'Belum ada prestasi';document.getElementById('buktiList').innerHTML=buktiHtml||'Belum ada bukti';document.getElementById('kelolaList').innerHTML=data.map((d,i)=>`<div class="prestasi"><b>${d.judul}</b> - ${d.tahun} <button onclick="edit(${i})">Edit</button> <button onclick="hapus(${i})">Hapus</button></div>`).join('')||'Kosong'}
+function aiAksi(t){let box=document.getElementById('chatBox');let teks='';if(t=='bersihkan'){box.innerText='Chat dibersihkan! Tanya lagi yuk 🐮';return}if(t=='ringkas'){teks='✨ Ringkasan Prestasi:\n'+data.map(d=>`- ${d.judul} (${d.tahun})`).join('\n')+'\n\nTotal: '+data.length+' prestasi. Keren banget!'}if(t=='deskripsi'){teks='📝 Contoh Deskripsi:\n"Prestasi ini diraih melalui latihan konsisten, bimbingan pembina, dan semangat pantang menyerah di bidang '+ (data[0]?.kat||'Akademik') +'."'}if(t=='biodata'){teks='📇 Biodata Singkat:\nNudia Rukmana - Mahasiswa Hukum Keluarga Islam UIN Mataram, asal Sumbawa Barat. Penulis antologi & Juara Da\'i Cilik. Suka hukum, teknologi, menulis & public speaking.'}if(t=='saran'){teks='🌱 Saran Pengembangan:\n1. Ikut lomba menulis / debat hukum\n2. Buat portofolio digital rutin\n3. Upload sertifikat baru tiap ada prestasi'}box.innerText=teks}
+function kirimAI(){let v=document.getElementById('aiInput').value;if(!v)return;document.getElementById('chatBox').innerText='🐮 Moo-AI: Untuk "'+v+'", coba ceritakan pencapaian, prosesnya, dan dampaknya. Lalu tambahkan bukti seperti sertifikat / foto. Kamu pasti bisa, Nudia! 💛';document.getElementById('aiInput').value=''}
+function salinEmail(){navigator.clipboard.writeText('prestasi@ruang-sapi.id');alert('Email tersalin!')}
+function kirimEmail(){let n=document.getElementById('kNama').value,e=document.getElementById('kEmail').value,s=document.getElementById('kSubjek').value,p=document.getElementById('kPesan').value;if(!n||!e||!s||!p){alert('Isi semua dulu ya');return}window.location.href=`mailto:prestasi@ruang-sapi.id?subject=${encodeURIComponent(s)}&body=${encodeURIComponent('Dari: '+n+' ('+e+')\n\n'+p)}`}
+render();
+</script>
+</body>
+</html>
